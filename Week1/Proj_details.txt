@@ -1,0 +1,30 @@
+
+Streamlit for uset r interface
+
+
+http://localhost:8501/
+
+
+What were the least and most ordered items? What categories were they in?
+
+What do the highest spend orders look like? Which items did they buy and how much did they spend?
+
+Were there certain times that had more or less orders?
+
+Which cuisines should we focus on developing more menu items for based on the data?
+
+
+
+Are there any null values or outliers? How will you handle them?
+
+What factors are significantly related to the number of web purchases?
+
+Which marketing campaign is most successful?
+
+What does the average customer look like for this company?
+
+Which products are performing best?
+
+Which channels are underperforming?
+
+http://localhost:8501/
