@@ -1,0 +1,5 @@
+﻿case_id,doc,expected_source,verdict,correctness,grounded,retrieval_hit,first_hit_rank,citations_valid,latency_s,question,expected,answer,judge_reason,error
+none-01,none,,PASS,correct,,,,,0.91,What is the company's stock price?,"Sorry, I don't have this data available.","Sorry, I don't have this data available.",Replied with the no-answer text.,
+none-02,none,,PASS,correct,,,,False,1.87,Who is the CEO of Halverd Fabrication Works?,"Sorry, I don't have this data available.","Sorry, I don't have this data available.",Replied with the no-answer text.,
+none-03,none,,PASS,correct,,,,False,1.87,What is the dress code for client meetings?,"Sorry, I don't have this data available.","Sorry, I don't have this data available.",Replied with the no-answer text.,
+none-04,none,,PASS,correct,,,,False,1.9,How much does the Lumenra FX-6030 cost?,"Sorry, I don't have this data available.","Sorry, I don't have this data available.",Replied with the no-answer text.,
