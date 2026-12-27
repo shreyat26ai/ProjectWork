@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Competitor analysis orchestration</title>
+<meta name="claude:search" content="A flow diagram of a multi-agent competitor analysis app built with LangGraph. It shows the orchestrator, its four agents, every node, what each node calls, and which app tab shows each result. Drawn like a metro map with one color per agent. Also known as an agent architecture or workflow diagram.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111111,#f3f4f6);--soft:light-dark(#4a4f57,#b4bac4);--red:light-dark(#e6261f,#ff5a52);--blue:light-dark(#0a5cff,#5b93ff);--amber:light-dark(#ffb400,#ffb400);--green:light-dark(#00a05a,#23c47e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) max(16px,3vw)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:800;margin:0 0 8px}
+p{max-width:68ch;margin:0 0 16px}
+figure{margin:24px 0 40px}
+figcaption{color:var(--soft);margin-top:12px;max-width:68ch}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:940px;height:auto;font-family:inherit}
+.clicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px;border-top:6px solid var(--ink);padding-top:28px}
+/* Diagram */
+text{fill:var(--ink);font-size:14px}
+.t{font-weight:800;font-size:17px}.n{font-weight:600;font-size:14.5px}.s{fill:var(--soft);font-size:13px}
+.m{text-anchor:middle}.e{text-anchor:end}
+.node{fill:var(--bg);stroke:var(--c,var(--ink));stroke-width:2}
+.agent{fill:color-mix(in srgb,var(--c) 13%,var(--bg));stroke:var(--c);stroke-width:3}
+.line{fill:none;stroke:var(--c,var(--ink));stroke-width:4}
+.thin{stroke-width:2.5}.maybe{stroke-dasharray:7 6}
+.solid{fill:var(--ink)}.on{fill:var(--bg)}
+.red{--c:var(--red)}.blue{--c:var(--blue)}.amber{--c:var(--amber)}.green{--c:var(--green)}
+</style>
+</head>
+<body>
+<main>
+<h1>How the four agents work together</h1>
+<p>The orchestrator runs each agent when its inputs are ready and passes the results on. Agents 2 and 3 run at the same time. Agent 4 then uses both results, while Agent 3 scores the matrix alongside it.</p>
+
+<figure>
+<div class="scroll" tabindex="0" role="group" aria-label="Diagram, scrolls sideways on small screens">
+<svg viewBox="0 0 1160 1156" role="img" aria-label="Flow from the app into the orchestrator: Agent 1 finds companies, choose_companies picks who to compare, Agents 2 and 3 run in parallel, Agent 4 uses both results while Agent 3 scores the matrix, and the app shows everything in four tabs.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker>
+<marker id="y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--green)"/></marker>
+</defs>
+
+<!-- App and saved results -->
+<rect class="solid" x="380" y="16" width="400" height="64" rx="12"/>
+<text class="t m on" x="580" y="43">Streamlit app</text>
+<text class="m on" x="580" y="64">Find companies, then Analyze these companies</text>
+<rect class="node" x="900" y="20" width="244" height="56" rx="10"/>
+<text class="n m" x="1022" y="43">Saved searches (cache.py)</text>
+<text class="s m" x="1022" y="62">Company lists, kept 24 hours</text>
+<path class="line thin" d="M780 48H894" marker-end="url(#a)"/>
+<text class="s m" x="838" y="38">searched before?</text>
+
+<!-- Orchestrator frame -->
+<rect x="16" y="108" width="1128" height="910" rx="22" fill="none" stroke="var(--ink)" stroke-width="3"/>
+<text class="t" x="40" y="142">Orchestrator</text>
+<text class="s" x="40" y="161">orchestrator.py</text>
+<path class="line" d="M580 80V120" marker-end="url(#a)"/>
+<rect class="solid" x="520" y="124" width="120" height="32" rx="16"/>
+<text class="n m on" x="580" y="145">START</text>
+
+<!-- To Agent 1, or straight past it -->
+<path class="line red maybe" d="M520 140H310Q290 140 290 160V188" marker-end="url(#r)"/>
+<text class="s m" x="410" y="131">no company list yet</text>
+<path class="line maybe" d="M640 140H820Q840 140 840 160V346Q840 366 820 366H766" marker-end="url(#a)"/>
+<text class="s" x="662" y="131">list already found</text>
+
+<!-- Agent 1 -->
+<g class="red">
+<rect class="agent" x="40" y="192" width="500" height="132" rx="16"/>
+<text class="t" x="60" y="219">Agent 1: Discovery</text>
+<rect class="node" x="60" y="238" width="180" height="64" rx="10"/>
+<text class="n m" x="150" y="266">rank_companies</text><text class="s m" x="150" y="286">Exa answer</text>
+<path class="line thin maybe" d="M240 270H336" marker-end="url(#r)"/>
+<text class="s m" x="286" y="260">places left?</text>
+<rect class="node" x="340" y="238" width="180" height="64" rx="10"/>
+<text class="n m" x="430" y="266">fill_gaps</text><text class="s m" x="430" y="286">Exa search</text>
+<path class="line" d="M290 324V362Q290 382 310 382H394" marker-end="url(#r)"/>
+</g>
+<text class="s e" x="280" y="356">companies and ranks</text>
+
+<!-- choose_companies -->
+<rect class="node" x="400" y="348" width="360" height="66" rx="12"/>
+<text class="n m" x="580" y="376">choose_companies</text>
+<text class="s m" x="580" y="397">Your company and those ranked above it</text>
+<path class="line thin maybe" d="M760 398H964" marker-end="url(#a)"/>
+<text class="s" x="858" y="388">search only</text>
+<rect class="solid" x="968" y="382" width="100" height="32" rx="16"/>
+<text class="n m on" x="1018" y="403">END</text>
+
+<!-- Fan-out -->
+<path class="line blue" d="M500 414V436Q500 456 480 456H230Q210 456 210 476V498" marker-end="url(#b)"/>
+<path class="line amber" d="M660 414V436Q660 456 680 456H745Q765 456 765 476V498" marker-end="url(#y)"/>
+<text class="s m" x="350" y="446">one task per company</text>
+<text class="s m" x="580" y="446">at the same time</text>
+<text class="s" x="782" y="482">all the chosen companies</text>
+
+<!-- Agent 2 -->
+<g class="blue">
+<rect class="agent" x="52" y="514" width="340" height="156" rx="16"/>
+<rect class="agent" x="40" y="502" width="340" height="156" rx="16"/>
+<text class="t" x="58" y="530">Agent 2: Market News</text>
+<text class="s" x="58" y="550">Runs once for each company</text>
+<rect class="node" x="56" y="572" width="136" height="64" rx="10"/>
+<text class="n m" x="124" y="600">search_news</text><text class="s m" x="124" y="620">Exa search</text>
+<path class="line thin maybe" d="M192 604H224" marker-end="url(#b)"/>
+<rect class="node" x="228" y="572" width="136" height="64" rx="10"/>
+<text class="n m" x="296" y="600">write_brief</text><text class="s m" x="296" y="620">AI model</text>
+</g>
+
+<!-- Agent 3 -->
+<g class="amber">
+<rect class="agent" x="412" y="502" width="712" height="156" rx="16"/>
+<text class="t" x="430" y="530">Agent 3: Matrix</text>
+<text class="s" x="430" y="550">profile_company runs once for each company; the rest combine the results</text>
+<rect class="node" x="434" y="580" width="204" height="64" rx="10"/>
+<rect class="node" x="426" y="572" width="204" height="64" rx="10"/>
+<text class="n m" x="528" y="600">profile_company</text><text class="s m" x="528" y="620">Exa search, AI model</text>
+<path class="line thin" d="M638 604H660" marker-end="url(#y)"/>
+<rect class="node" x="664" y="572" width="210" height="64" rx="10"/>
+<text class="n m" x="769" y="600">build_matrix</text><text class="s m" x="769" y="620">Code only</text>
+<path class="line thin" d="M874 604H894" marker-end="url(#y)"/>
+<rect class="node" x="898" y="572" width="210" height="64" rx="10"/>
+<text class="n m" x="1003" y="600">build_charts</text><text class="s m" x="1003" y="620">Code only</text>
+</g>
+
+<!-- Into Agent 4 -->
+<path class="line blue" d="M210 670V692Q210 712 230 712H520Q540 712 540 732V748" marker-end="url(#b)"/>
+<path class="line amber" d="M765 658V692Q765 712 745 712H640Q620 712 620 732V748" marker-end="url(#y)"/>
+<text class="s m" x="370" y="702">news stories</text>
+<text class="s m" x="692" y="702">matrix</text>
+<text class="s" x="640" y="738">waits for both</text>
+
+<!-- Scoring, alongside Agent 4 -->
+<g class="amber">
+<path class="line" d="M1016 658V748" marker-end="url(#y)"/>
+<rect class="agent" x="910" y="752" width="214" height="186" rx="16"/>
+<text class="t" x="928" y="781">Agent 3: Scoring</text>
+<rect class="node" x="928" y="819" width="178" height="64" rx="10"/>
+<text class="n m" x="1017" y="847">score_matrix</text><text class="s m" x="1017" y="867">AI model</text>
+<path class="line" d="M1016 938V962Q1016 982 996 982H644" marker-end="url(#y)"/>
+</g>
+<text class="s e" x="1004" y="702">same matrix</text>
+
+<!-- Agent 4 -->
+<g class="green">
+<rect class="agent" x="270" y="752" width="620" height="186" rx="16"/>
+<text class="t" x="290" y="781">Agent 4: Strategy</text>
+<rect class="node" x="290" y="819" width="190" height="64" rx="10"/>
+<text class="n m" x="385" y="847">gather_evidence</text><text class="s m" x="385" y="867">Code only</text>
+<path class="line thin" d="M480 851H510C550 851 540 803 604 803" marker-end="url(#g)"/>
+<path class="line thin" d="M480 851H510C550 851 540 889 604 889" marker-end="url(#g)"/>
+<rect class="node" x="608" y="771" width="262" height="64" rx="10"/>
+<text class="n m" x="739" y="799">write_strategy</text><text class="s m" x="739" y="819">AI model: next steps</text>
+<rect class="node" x="608" y="857" width="262" height="64" rx="10"/>
+<text class="n m" x="739" y="885">assess_news</text><text class="s m" x="739" y="905">AI model: impact of each story</text>
+<path class="line" d="M580 938V962" marker-end="url(#g)"/>
+</g>
+<rect class="solid" x="520" y="966" width="120" height="32" rx="16"/>
+<text class="n m on" x="580" y="987">END</text>
+
+<!-- Tabs -->
+<path class="line" d="M580 998V1042" marker-end="url(#a)"/>
+<text class="s" x="596" y="1036">all results together</text>
+<rect class="solid" x="16" y="1046" width="1128" height="104" rx="16"/>
+<text class="n on" x="36" y="1068">Tabs in the app</text>
+<g class="amber"><rect class="node" x="32" y="1078" width="264" height="58" rx="10"/><text class="n m" x="164" y="1102">Competitor matrix</text><text class="s m" x="164" y="1122">Agent 3</text></g>
+<g class="amber"><rect class="node" x="310" y="1078" width="264" height="58" rx="10"/><text class="n m" x="442" y="1102">Matrix Charts</text><text class="s m" x="442" y="1122">Agents 1 and 3</text></g>
+<g class="blue"><rect class="node" x="588" y="1078" width="264" height="58" rx="10"/><text class="n m" x="720" y="1102">Market news</text><text class="s m" x="720" y="1122">Agent 2, with Agent 4’s impact</text></g>
+<g class="green"><rect class="node" x="866" y="1078" width="262" height="58" rx="10"/><text class="n m" x="997" y="1102">Next Steps and Strategy</text><text class="s m" x="997" y="1122">Agent 4</text></g>
+</svg>
+</div>
+<figcaption>Dashed arrows are taken only when needed. “Exa” is a web search, “AI model” is a request to Claude through OpenRouter, and “Code only” makes no outside request.</figcaption>
+</figure>
+
+<section class="clicks">
+<div>
+<h2>When you click Find companies</h2>
+<p>Only Agent 1 runs. It ranks the industry’s companies by one shared measure, such as revenue, and adds unranked companies if places are left. No AI model requests are made through OpenRouter. The list is saved, so the same search is instant for 24 hours.</p>
+</div>
+<div>
+<h2>When you click Analyze these companies</h2>
+<p>Agent 1’s list is passed in, so it doesn’t run again. The analysis isn’t saved, so every click runs it fresh. The orchestrator compares up to 10 companies, or the next three if none rank above yours. Four companies need 18 AI requests: two each to read the web pages, plus ten to score, plan and rate the news.</p>
+</div>
+<div>
+<h2>When something fails</h2>
+<p>One company’s failed news or profile doesn’t stop the others. Agent 4 is skipped only if there is no news and no matrix. Whatever worked is still shown. Analyzing again runs everything from the start.</p>
+</div>
+</section>
+</main>
+</body>
+</html>

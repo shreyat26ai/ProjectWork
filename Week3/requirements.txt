@@ -1,0 +1,13 @@
+pandas
+ipykernel
+langgraph
+langchain-core
+langchain-text-splitters
+langchain-openai
+pinecone
+python-dotenv
+streamlit
+langflow
+exa-py
+langchain-openrouter
+tenacity
