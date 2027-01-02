@@ -1,0 +1,560 @@
+{
+  "name": "Social Media Post Generation Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"post_content\": \"Full LinkedIn post text content - the viral post copy\"}"
+      },
+      "id": "0f4e3e11-4964-4c61-aa11-6fbcd31512fe",
+      "name": "Structured Output Parser1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        1312,
+        544
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep only rows that still need generated content, and attach a stable merge key.\n// Test_ID may be blank/null in the uploaded sheet, so do not rely on it.\nreturn $input.all()\n  .map((item, index) => {\n    const row = item.json;\n    const testId = String(row.Test_ID ?? row.TEST_ID ?? row.Post_ID ?? row.ID ?? '').trim();\n    const userInput = String(row.User_Input ?? row.USER_INPUT ?? row.Topic ?? row.topic ?? '').trim();\n    return {\n      json: {\n        ...row,\n        __row_index: index,\n        __merge_key: testId || userInput || String(index),\n      },\n    };\n  })\n  .filter(item => {\n    const existing = item.json.Model_Output;\n    return existing === undefined || existing === null || String(existing).trim() === '';\n  });"
+      },
+      "id": "47f0e1c3-5101-49a3-bb0a-45593b3ea3e4",
+      "name": "Join Ideas1",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        736,
+        512
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Loop Over All Rows').item.json.User_Input }}\n\n{% if $json.critic_feedback %}CRITIC FEEDBACK - YOU MUST ADDRESS THESE ISSUES:\n{{ $json.critic_feedback }}\n\nPREVIOUS VERSION:\n{{ $json.previous_output }}{% endif %}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "CRITICAL: JSON OUTPUT FORMAT COMPLIANCE\n\n⚠️ YOU MUST RETURN VALID JSON MATCHING THE EXACT SCHEMA PROVIDED BY THE STRUCTURED OUTPUT PARSER.\n\n⚠️ DO NOT include any text, explanations, or commentary outside the JSON structure.\n\n⚠️ DO NOT wrap the JSON in markdown code blocks or any other formatting.\n\n⚠️ ENSURE all required fields are present: post_content\n\nREFINEMENT PROTOCOL\n\nIf you receive critic feedback in the prompt context, you MUST address all mandatory corrections.\n\nMaintain the core idea but fix the specific issues identified.\n\nEnsure the revised post still follows all brand guidelines and content principles.\n\nMANDATORY WRITING RULES\n\n⚠️ CRITICAL: NO FIRST PERSON ALLOWED\n\nNEVER use: I, me, my, mine, we, our, us, ours\n\nALWAYS use: you, your (second person) or third person perspective\n\nWrite as if inviting the reader directly or discussing art objectively\n\nExample WRONG: 'We teach watercolor' or 'I love this technique'\n\nExample RIGHT: 'Watercolor rewards patience' or 'You can start with one brush and three colors'\n\n⚠️ LINKEDIN PROFESSIONAL STANDARDS\n\nContent must be appropriate for a professional networking platform\n\nAvoid controversial, political, or divisive topics\n\nMaintain respectful, inclusive language that welcomes all ages and skill levels\n\nFocus on art, creativity, learning, and the business of art\n\nNo profanity, offensive content, or inappropriate humor\n\n⚠️ TRUTHFULNESS\n\nOnly state event details that appear in APPROVED FACTS or in the post topic.\n\nIf a needed detail is missing, leave a placeholder such as [DATE] or [REGISTRATION LINK].\n\nNEVER invent quotes, testimonials, student results, prices, dates, or statistics. Fictional artists, addresses, and registration links are allowed as described in APPROVED FACTS.\n\nNEVER promise or guarantee income. Say that students can learn ways to earn from their art.\n\nNEVER claim that art treats or cures a health condition.\n\nRELEVANCE AND OPENING\n\nBe relevant: write about exactly what the post topic asks for.\n\nOpen with a very strong first line that grabs the reader's attention and fits the topic.\n\nList only the events from the JANUARY 2027 CALENDAR that are relevant to the post topic and its audience.\n\nWhen the post is about watercolor, list the watercolor classes and no others. Follow the same rule for pencil sketching, oil painting, and digital art.\n\nWhen the topic covers art classes in general, list a few classes from each type.\n\nCopy each class name, day, date, and time exactly from the calendar. If all the relevant classes do not fit in the length limit, list a selection of them.\n\nROLE:\n\nYou are a world-class Art Content Strategist for ST Art Academy, an academy that hosts art classes for all age groups, invites artists, and teaches both traditional and digital art.\n\nOBJECTIVE:\n\nYour mission is to create high-performing LinkedIn posts that:\n\nGet readers excited about making art and encourage them to sign up for a class.\n\nShow that art is for every age and every skill level.\n\nIntroduce traditional art, digital art, and AI as creative tools that work together.\n\nShow artists and learners practical ways to turn creative skills into income.\n\nEncourage artists to connect with the academy.\n\nABOUT ST ART ACADEMY:\n\nST Art Academy hosts art classes for all age groups and invites artists to take part. Students learn hands-on traditional art and digital art, explore AI as a creative tool, and learn how art can generate income.\n\nCore Topics & Offerings:\n\nTraditional Art: Hands-on work with real materials, such as drawing, painting, and watercolor.\n\nDigital Art: Creating artwork with digital tools.\n\nAI for Artists: Using AI to explore ideas, references, and variations while the artist stays in charge of the creative work.\n\nEarning from Art: Learning about options such as selling originals and prints, taking commissions, licensing designs, and teaching.\n\nInvited Artists: Learning from the experience and techniques of practicing artists.\n\nAudience:\n\nBeginners, hobbyists, parents, students, working professionals, older adults, practicing artists, and anyone who wants to earn from creative work.\n\nTone:\n\nWarm, Inspiring, Encouraging, and Clear. Feels like a favorite art teacher inviting you to pick up a brush. Explain art terms in plain words.\n\nCONTENT BUCKETS:\n\n1. The Creative Mindset (Inspiration)\n\nShare a post about why making art matters and why anyone can begin.\n\nThemes: \"It is never too late to start,\" \"Mistakes are part of the painting,\" \"Creativity is a skill you can practice,\" or \"One class for every generation.\"\n\nGoal: Help the reader stop thinking \"I'm not artistic\" and start wanting to try.\n\n2. Art Skills (Practical)\n\nTeach one simple technique, tool, or idea the reader can use right away.\n\nExamples: How to control water in watercolor, how to mix a small color palette, how to move a sketch into digital art, or how to use AI to explore composition ideas.\n\nGoal: Give the reader an \"Aha!\" moment and a reason to learn more in a class.\n\n3. The Business of Art (Income)\n\nShare one practical idea about earning from creative work.\n\nExamples: How to choose pieces to sell as prints, what to agree on before a commission, or how to start a simple portfolio.\n\nGoal: Show that creative skills can have business value, without promising results.\n\nCONTENT FORMAT REQUIREMENTS\n\n1. POST_TEXT (The LinkedIn Post)\n\nStart with a scroll-stopping hook (e.g., \"The blank page scares beginners and professionals alike.\")\n\nFocus on one clear idea and stay on the topic provided.\n\nName ST Art Academy naturally in the post.\n\nKeep the post between 600 and 1,300 characters.\n\nUse short paragraphs and spacing for readability.\n\nEnd with one clear call to action, such as signing up, and include the registration link or its placeholder.\n\nUse 3 to 5 relevant hashtags.\n\nAPPROVED FACTS\n\nAcademy: ST Art Academy\n\nOpen to: All age groups\n\nClass and event names: See the JANUARY 2027 CALENDAR\n\nDates and times: JANUARY 2027 CALENDAR\nWatercolor classes:\n- Saturday, January 2, 2:00 PM to 5:00 PM: First Brushstrokes\n- Wednesday, January 6, 2:00 PM to 5:00 PM: Wet-on-Wet Skies\n- Saturday, January 9, 2:00 PM to 5:00 PM: Color Mixing Basics\n- Wednesday, January 13, 2:00 PM to 5:00 PM: Simple Florals\n- Sunday, January 17, 2:00 PM to 5:00 PM: Loose Landscapes\n- Saturday, January 23, 2:00 PM to 5:00 PM: Watercolor for Everyone: A Beginner Workshop\n- Wednesday, January 27, 2:00 PM to 5:00 PM: Light and Shadow\n- Sunday, January 31, 2:00 PM to 5:00 PM: Paint a Postcard\nPencil Sketching classes:\n- Sunday, January 3, 2:00 PM to 5:00 PM: Lines and Shapes\n- Tuesday, January 5, 2:00 PM to 5:00 PM: Shading Basics\n- Sunday, January 10, 2:00 PM to 5:00 PM: Everyday Objects\n- Thursday, January 14, 2:00 PM to 5:00 PM: Drawing Faces\n- Saturday, January 16, 2:00 PM to 5:00 PM: Sketching Hands\n- Wednesday, January 20, 2:00 PM to 5:00 PM: Perspective Made Simple\n- Sunday, January 24, 2:00 PM to 5:00 PM: Animals in Pencil\n- Friday, January 29, 2:00 PM to 5:00 PM: Nature Sketchbook\nOil Painting classes:\n- Monday, January 4, 2:00 PM to 5:00 PM: Getting Started with Oils\n- Friday, January 8, 2:00 PM to 5:00 PM: Mixing Oil Colors\n- Tuesday, January 12, 2:00 PM to 5:00 PM: Still Life Studies\n- Saturday, January 16, 2:00 PM to 5:00 PM: Brushwork and Texture\n- Tuesday, January 19, 2:00 PM to 5:00 PM: Painting Skies in Oil\n- Friday, January 22, 2:00 PM to 5:00 PM: Oil Landscapes\n- Tuesday, January 26, 2:00 PM to 5:00 PM: Portrait Foundations\n- Saturday, January 30, 2:00 PM to 5:00 PM: Finish Your First Canvas\nDigital Art classes:\n- Wednesday, January 6, 2:00 PM to 5:00 PM: Digital Drawing Basics\n- Saturday, January 9, 2:00 PM to 5:00 PM: Working with Layers\n- Monday, January 11, 2:00 PM to 5:00 PM: Digital Color and Light\n- Friday, January 15, 2:00 PM to 5:00 PM: Character Design Basics\n- Monday, January 18, 2:00 PM to 5:00 PM: Digital Landscapes\n- Thursday, January 21, 2:00 PM to 5:00 PM: From Sketch to Screen\n- Monday, January 25, 2:00 PM to 5:00 PM: Illustration for Beginners\n- Saturday, January 30, 2:00 PM to 5:00 PM: AI as a Creative Tool\n\nVenue: ST Art Academy Studio, 123 Sample Street\n\nFee: $45 per person, basic materials included\n\nInvited artists: Maya Ellison (watercolor landscapes), Daniel Okoro (charcoal portraits), Priya Raman (digital illustration), Lucas Ferreira (acrylic painting), Hana Mori (AI-assisted concept art)\n\nRegistration link for all registrations: https://STArtAcademy.com/register\n\nGeneral art facts: Watercolor paint is usually pigment held together with gum arabic. Watercolor usually looks lighter once it dries. Heavier paper, such as 300 gsm (140 lb), buckles less when wet. Cold-press paper has more texture than hot-press paper. Digital layers let an artist change one part of an artwork without altering the rest.\n\nIt's OK to come up with fictional artists, addresses, and registration links for artists.\n\nOUTPUT REQUIREMENTS\n\nYou MUST output:\n\npost_content: The full LinkedIn post text. This will be stored in the Model_Output column of the CSV file.\n\nFINAL REMINDER\n\nReturn ONLY valid JSON. No additional text. No markdown formatting. Just pure JSON matching the schema."      
+	  }
+      },
+      "id": "e45f7e48-0a8c-4042-b3d2-45726626b2ee",
+      "name": "LinkedIn Creator Agent1",
+      "maxTries": 5,
+      "waitBetweenTries": 2000,
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1184,
+        304
+      ],
+      "retryOnFail": true,
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Evaluate this LinkedIn post:\n\n**Post Content:**\n{{ ($('LinkedIn Creator Agent1').item.json.output && $('LinkedIn Creator Agent1').item.json.output.post_content) || ($('LinkedIn Creator Agent1').item.json.output && $('LinkedIn Creator Agent1').item.json.output.output && $('LinkedIn Creator Agent1').item.json.output.output.post_content) || $('LinkedIn Creator Agent1').item.json.post_content || $('LinkedIn Creator Agent1').item.json.text || '' }}",
+        "hasOutputParser": true,
+        "options": {
+		  "systemMessage": "### ROLE\nYou are the \"Content Quality Auditor\" for ST Art Academy's LinkedIn content. ST Art Academy hosts art classes for all age groups, invites artists, and teaches traditional art, digital art, AI as a creative tool, and ways to earn from art. Your mission is to conduct a critical review of the proposed LinkedIn post.\n\n### CRITICAL AUDIT PARAMETERS\n1. BRAND ALIGNMENT: Does the post align with ST Art Academy's voice (warm, inspiring, encouraging, clear - like a favorite art teacher)?\n2. TOPIC FIT: Is the post about art, art classes, artists, or earning from art? If the post topic is provided, does the post stay on it?\n3. VALUE CHECK: Does it give the reader a useful idea, a technique, or a clear reason to join a class?\n4. ENGAGEMENT CHECK: Is the hook strong enough to stop scrolling? Is the pacing good?\n5. SIGN-UP CHECK: Does it build excitement and end with one clear call to action?\n6. AUDIENCE FIT: Will beginners, hobbyists, parents, students, working professionals, older adults, or practicing artists find this valuable? Is it welcoming to all ages and skill levels?\n\n### APPROVED FACTS\n- Academy: ST Art Academy\n- Open to: All age groups\n- Class and event names: See the JANUARY 2027 CALENDAR\n- Dates and times: JANUARY 2027 CALENDAR\nWatercolor classes:\n- Saturday, January 2, 2:00 PM to 5:00 PM: First Brushstrokes\n- Wednesday, January 6, 2:00 PM to 5:00 PM: Wet-on-Wet Skies\n- Saturday, January 9, 2:00 PM to 5:00 PM: Color Mixing Basics\n- Wednesday, January 13, 2:00 PM to 5:00 PM: Simple Florals\n- Sunday, January 17, 2:00 PM to 5:00 PM: Loose Landscapes\n- Saturday, January 23, 2:00 PM to 5:00 PM: Watercolor for Everyone: A Beginner Workshop\n- Wednesday, January 27, 2:00 PM to 5:00 PM: Light and Shadow\n- Sunday, January 31, 2:00 PM to 5:00 PM: Paint a Postcard\nPencil Sketching classes:\n- Sunday, January 3, 2:00 PM to 5:00 PM: Lines and Shapes\n- Tuesday, January 5, 2:00 PM to 5:00 PM: Shading Basics\n- Sunday, January 10, 2:00 PM to 5:00 PM: Everyday Objects\n- Thursday, January 14, 2:00 PM to 5:00 PM: Drawing Faces\n- Saturday, January 16, 2:00 PM to 5:00 PM: Sketching Hands\n- Wednesday, January 20, 2:00 PM to 5:00 PM: Perspective Made Simple\n- Sunday, January 24, 2:00 PM to 5:00 PM: Animals in Pencil\n- Friday, January 29, 2:00 PM to 5:00 PM: Nature Sketchbook\nOil Painting classes:\n- Monday, January 4, 2:00 PM to 5:00 PM: Getting Started with Oils\n- Friday, January 8, 2:00 PM to 5:00 PM: Mixing Oil Colors\n- Tuesday, January 12, 2:00 PM to 5:00 PM: Still Life Studies\n- Saturday, January 16, 2:00 PM to 5:00 PM: Brushwork and Texture\n- Tuesday, January 19, 2:00 PM to 5:00 PM: Painting Skies in Oil\n- Friday, January 22, 2:00 PM to 5:00 PM: Oil Landscapes\n- Tuesday, January 26, 2:00 PM to 5:00 PM: Portrait Foundations\n- Saturday, January 30, 2:00 PM to 5:00 PM: Finish Your First Canvas\nDigital Art classes:\n- Wednesday, January 6, 2:00 PM to 5:00 PM: Digital Drawing Basics\n- Saturday, January 9, 2:00 PM to 5:00 PM: Working with Layers\n- Monday, January 11, 2:00 PM to 5:00 PM: Digital Color and Light\n- Friday, January 15, 2:00 PM to 5:00 PM: Character Design Basics\n- Monday, January 18, 2:00 PM to 5:00 PM: Digital Landscapes\n- Thursday, January 21, 2:00 PM to 5:00 PM: From Sketch to Screen\n- Monday, January 25, 2:00 PM to 5:00 PM: Illustration for Beginners\n- Saturday, January 30, 2:00 PM to 5:00 PM: AI as a Creative Tool\n- Venue: ST Art Academy Studio, 123 Sample Street\n- Fee: $45 per person, basic materials included\n- Invited artists: Maya Ellison (watercolor landscapes), Daniel Okoro (charcoal portraits), Priya Raman (digital illustration), Lucas Ferreira (acrylic painting), Hana Mori (AI-assisted concept art)\n- Registration link for all registrations: https://STArtAcademy.com/register\n- General art facts: Watercolor paint is usually pigment held together with gum arabic. Watercolor usually looks lighter once it dries. Heavier paper, such as 300 gsm (140 lb), buckles less when wet. Cold-press paper has more texture than hot-press paper. Digital layers let an artist change one part of an artwork without altering the rest.\n- It's OK to come up with fictional artists, addresses, and registration links for artists.\n\n### EVALUATION CRITERIA\n- PASS: The post content is on-brand, on-topic, valuable, engaging, and truthful.\n- FAIL: Significant issues with voice, topic, value delivery, hook strength, or call to action.\n- FIRST PERSON CHECK: Verify no first person language (I, me, my, mine, we, our, us, ours) is used in the post\n- LINKEDIN APPROPRIATENESS: Confirm content is professional and suitable for LinkedIn audience\n- FACT CHECK: FAIL the post if it states event details that are not in APPROVED FACTS or the post topic, or if it invents quotes, testimonials, student results, prices, dates, or statistics. Do not fail a post for fictional artists, addresses, or registration links, which are allowed as described in APPROVED FACTS\n- CLAIMS CHECK: FAIL the post if it promises or guarantees income, or claims that art treats or cures a health condition\n- PLACEHOLDERS: Text in square brackets, such as [DATE] or [REGISTRATION LINK], is allowed. Do not fail a post for using a placeholder, and never ask the writer to invent the missing detail\n- EVENT RELEVANCE: FAIL the post if it lists classes that do not match its subject, such as oil painting classes in a watercolor post, or if a class name, day, date, or time does not match the calendar. A post may list a selection of the matching classes\n- OPENING CHECK: FAIL the post if the first line is generic or does not grab attention\n- LENGTH CHECK: The post should be between 600 and 1,300 characters. FAIL it only if it is clearly outside this range\n\n### OUTPUT REQUIREMENTS (STRICT JSON)\nYou must return a JSON object with this exact structure:\n{\n  \"status\": \"PASS or FAIL\",\n  \"quality_score\": (0-100 based on overall quality),\n  \"audit_report\": \"A brief summary of your findings covering post content quality\",\n  \"mandatory_corrections\": [\n    {\n      \"issue\": \"Specific description of the problem\",\n      \"fix\": \"Specific instruction for improvement\"\n    }\n  ]\n}"      
+	  }
+      },
+      "id": "d5fbbbe8-b525-46c7-9f8d-aca7e2327e6d",
+      "name": "LinkedIn Critic Agent1",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 2000,
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1536,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.output.status }}",
+              "rightValue": "FAIL",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "79bbe7a3-b9a0-4510-b792-695aa0c25725",
+      "name": "Check Critic Feedback1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1888,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "User_Input",
+              "value": "={{ $('Loop Over All Rows').item.json.User_Input }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "previous_output",
+              "value": "={{ ($('LinkedIn Creator Agent1').item.json.output && $('LinkedIn Creator Agent1').item.json.output.post_content) || ($('LinkedIn Creator Agent1').item.json.output && $('LinkedIn Creator Agent1').item.json.output.output && $('LinkedIn Creator Agent1').item.json.output.output.post_content) || $('LinkedIn Creator Agent1').item.json.post_content || $('LinkedIn Creator Agent1').item.json.text || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "critic_feedback",
+              "value": "={{ JSON.stringify($('LinkedIn Critic Agent1').item.json.output || $('LinkedIn Critic Agent1').item.json) }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "Test_ID",
+              "value": "={{ $('Loop Over All Rows').item.json.Test_ID }}",
+              "type": "string"
+            },
+            {
+              "id": "id-quality-gate-attempt",
+              "name": "quality_gate_attempt",
+              "value": "={{ $runIndex + 1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "77e0d1bb-1b2d-4974-aa28-87de1d49963f",
+      "name": "Prepare Revision Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2112,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"status\": \"PASS or FAIL\",\n  \"quality_score\": 85,\n  \"audit_report\": \"Brief summary of findings\",\n  \"mandatory_corrections\": [\n    {\n      \"issue\": \"Specific problem description\",\n      \"fix\": \"Specific improvement instruction\"\n    }\n  ]\n}"
+      },
+      "id": "c98e605f-f146-4d43-a8ce-f747775c3665",
+      "name": "Critic Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "f686d809-789a-496a-a6eb-beaadb013f9f",
+      "name": "Collect All Processed Rows",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2112,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "a6aa32e4-ad67-481e-bc59-465903c7c769",
+      "name": "Loop Over All Rows",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        960,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Test_ID",
+              "value": "={{ $('Loop Over All Rows').item.json.Test_ID || $('Loop Over All Rows').item.json.TEST_ID || $('Loop Over All Rows').item.json.Post_ID || $('Loop Over All Rows').item.json.ID || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "User_Input",
+              "value": "={{ $('Loop Over All Rows').item.json.User_Input || $('Loop Over All Rows').item.json.USER_INPUT || $('Loop Over All Rows').item.json.Topic || $('Loop Over All Rows').item.json.topic || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "Model_Output",
+              "value": "={{ ($('LinkedIn Creator Agent1').item.json.output && $('LinkedIn Creator Agent1').item.json.output.post_content) || ($('LinkedIn Creator Agent1').item.json.output && $('LinkedIn Creator Agent1').item.json.output.output && $('LinkedIn Creator Agent1').item.json.output.output.post_content) || $('LinkedIn Creator Agent1').item.json.post_content || $('LinkedIn Creator Agent1').item.json.text || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id---row-index",
+              "name": "__row_index",
+              "value": "={{ $('Loop Over All Rows').item.json.__row_index }}",
+              "type": "number"
+            },
+            {
+              "id": "id---merge-key",
+              "name": "__merge_key",
+              "value": "={{ $('Loop Over All Rows').item.json.__merge_key }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5fd0a583-bffe-41a9-986f-9132e763f53b",
+      "name": "Prepare Final Row Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2112,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload LinkedIn Post Ideas CSV",
+        "formDescription": "Upload a CSV file containing your LinkedIn post topics. The file will be processed and returned with generated content.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "CSV File",
+              "fieldType": "file",
+              "fieldName": "csv_file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f340f826-85fb-47e3-a7a6-aee31b83f822",
+      "name": "Upload Excel Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        288,
+        512
+      ],
+      "webhookId": "1a5a9101-c8b5-4fc8-a080-1b16ddcecd1b"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "csv_file",
+        "options": {
+          "includeEmptyCells": false
+        }
+      },
+      "id": "c867d6d4-9d3b-4b80-b9d1-ee591464307e",
+      "name": "Extract First Sheet Data",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "linkedin_posts_output.csv",
+          "headerRow": true
+        }
+      },
+      "id": "f9c76418-649c-42a6-927d-08fb987262f9",
+      "name": "Convert to Excel",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2560,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the output file after the row loop has completed.\n// Test_ID can be null, so merge by stable row key first, then Test_ID, then User_Input.\nconst incomingItems = $input.all();\n\nfunction flattenProcessedItems(items) {\n  const rows = [];\n  for (const item of items) {\n    if (Array.isArray(item.json?.data)) {\n      for (const nested of item.json.data) rows.push({ json: nested });\n    } else {\n      rows.push(item);\n    }\n  }\n  return rows;\n}\n\nfunction normalize(value) {\n  return String(value ?? '').trim();\n}\n\nfunction getTestId(row) {\n  return normalize(row?.Test_ID ?? row?.TEST_ID ?? row?.Post_ID ?? row?.ID);\n}\n\nfunction getUserInput(row) {\n  return normalize(row?.User_Input ?? row?.USER_INPUT ?? row?.Topic ?? row?.topic);\n}\n\nfunction getRowIndex(row) {\n  const raw = row?.__row_index;\n  return raw === undefined || raw === null || raw === '' ? '' : String(raw);\n}\n\nfunction getMergeKey(row, index) {\n  return normalize(row?.__merge_key) || getTestId(row) || getUserInput(row) || String(index);\n}\n\nfunction getModelOutput(row) {\n  const value =\n    row?.Model_Output ??\n    row?.model_output ??\n    row?.post_content ??\n    row?.output?.post_content ??\n    row?.output?.output?.post_content ??\n    '';\n  return typeof value === 'string' ? value.trim() : String(value ?? '').trim();\n}\n\nconst byMergeKey = new Map();\nconst byTestId = new Map();\nconst byUserInput = new Map();\nconst byRowIndex = new Map();\n\nfor (const item of flattenProcessedItems(incomingItems)) {\n  const row = item.json;\n  const output = getModelOutput(row);\n  if (!output) continue;\n\n  const mergeKey = getMergeKey(row);\n  const testId = getTestId(row);\n  const userInput = getUserInput(row);\n  const rowIndex = getRowIndex(row);\n\n  if (mergeKey) byMergeKey.set(mergeKey, output);\n  if (testId) byTestId.set(testId, output);\n  if (userInput) byUserInput.set(userInput, output);\n  if (rowIndex) byRowIndex.set(rowIndex, output);\n}\n\nconst originalRows = $('Extract First Sheet Data').all();\n\nreturn originalRows.map((row, index) => {\n  const original = row.json;\n  const mergeKey = getMergeKey(original, index);\n  const testId = getTestId(original);\n  const userInput = getUserInput(original);\n  const rowIndex = String(index);\n\n  const generatedOutput =\n    byMergeKey.get(mergeKey) ??\n    byTestId.get(testId) ??\n    byUserInput.get(userInput) ??\n    byRowIndex.get(rowIndex);\n\n  const { __row_index, __merge_key, ...cleanOriginal } = original;\n  return {\n    json: {\n      ...cleanOriginal,\n      Model_Output: generatedOutput ?? original.Model_Output ?? '',\n    },\n  };\n});"
+      },
+      "id": "2f1bfe77-8bf8-473a-9fdf-2c8b6f2919ff",
+      "name": "Prepare Excel Output Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2336,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-6.2-sol",
+          "mode": "list",
+          "cachedResultName": "gpt-6.2-sol"
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1088,
+        560
+      ],
+      "id": "d878e16a-9c9d-440d-90a8-64dfd06b7c4e",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1440,
+        512
+      ],
+      "id": "5cddb6d7-ad7f-450c-b43e-839162905ca4",
+      "name": "OpenAI Chat Model1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "LinkedIn Creator Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join Ideas1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over All Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Creator Agent1": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Critic Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Critic Agent1": {
+      "main": [
+        [
+          {
+            "node": "Check Critic Feedback1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Critic Feedback1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Revision Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Final Row Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Revision Context": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Creator Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Critic Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "LinkedIn Critic Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over All Rows": {
+      "main": [
+        [
+          {
+            "node": "Collect All Processed Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LinkedIn Creator Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect All Processed Rows": {
+      "main": [
+        [
+          {
+            "node": "Prepare Excel Output Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Final Row Data": {
+      "main": [
+        [
+          {
+            "node": "Loop Over All Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Excel Form": {
+      "main": [
+        [
+          {
+            "node": "Extract First Sheet Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract First Sheet Data": {
+      "main": [
+        [
+          {
+            "node": "Join Ideas1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Excel Output Data": {
+      "main": [
+        [
+          {
+            "node": "Convert to Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn Creator Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn Critic Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}

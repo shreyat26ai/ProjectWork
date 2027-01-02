@@ -1,0 +1,66 @@
+
+
+
+
+I replaced gpt-5.5-pro with gpt-6.2-sol in both the n8n workflow and your JSON file. I haven't run the workflow with it yet.
+Critic model: gpt-5-mini is no longer on OpenAI's pricing page, so I can't confirm its price or that it's still available. I left it alone because you only asked about the pro model. I'd switch it to gpt-6.1-terra, which your older workflow uses for the Critic.
+
+
+suggestions 
+
+
+: Instead of  just this Date and time: Saturday, January 23, 2027, 10:00 AM to 1:00 PM
+: can you create a calendar of events for the entire month of January 2027, include weekdays and weekends. Come up with atleast 30 classes on random  days and timing 2-5 pm. The classes should be in watercolor, pencil sketching, oil painting, digital art 
+: Be relevant in your post about what is being asked and have a very strong opening line and make sure that you grab the attention of the reader.
+: For each input make sure you only list those events that are relevant to the audience 
+: When the post is about Watercolor list the watercolor workshops not others.  
+
+In facts : Add a generic link for all registrations.https://STArtAcademy.com/register
+
+
+
+
+ask agent to be relevant and have a very strong opening line 
+
+ask agent to work on making it engaging instead of providing details on how to do watercolor
+will ask agent to be to the point and provide more information about the topic under discussion
+"need to add more context on date and time of classes
+and their content as well"jm,
+
+
+more instrunctions for Lindln creator agent1 
+
+Be relevant in your post about what is being asked and have a very strong opening line and make sure that you grab the attention of the reader.
+
+Date and time: Saturday, January 23, 2027, 10:00 AM to 1:00 PM
+
+
+ 
+Already in your workflow (real)
+
+Academy: ST Art Academy
+Open to: all age groups
+Fictional details we added (they replaced your placeholders)
+
+Event: Watercolor for Everyone: A Beginner Workshop
+Date and time: Saturday, January 23, 2027, 10:00 AM to 1:00 PM
+Venue: ST Art Academy Studio, 123 Sample Street
+Fee: $45 per person, basic materials included
+Registration link: https://example.com/register
+Invited artists:
+Maya Ellison (watercolor landscapes)
+Daniel Okoro (charcoal portraits)
+Priya Raman (digital illustration)
+Lucas Ferreira (acrylic painting)
+Hana Mori (AI-assisted concept art)
+General art facts we added (from my general knowledge, not looked up)
+
+Watercolor paint is usually pigment held together with gum arabic.
+Watercolor usually looks lighter once it dries.
+Heavier paper, such as 300 gsm (140 lb), buckles less when wet.
+Cold-press paper has more texture than hot-press paper.
+Digital layers let an artist change one part of an artwork without altering the rest.
+The line you asked for
+
+"It's OK to come up with fictional artists, addresses, and registration links for artists."
+To see or edit them in n8n, open LinkedIn Creator Agent1 or LinkedIn Critic Agent1 and scroll to APPROVED FACTS in the System Message. If you change a fact, change it in both, or the Critic may reject correct posts.
