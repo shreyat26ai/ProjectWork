@@ -1,0 +1,13 @@
+Test_ID,User_Input,Model_Output
+POST_001,Watercolor Workshop Announcement,
+POST_002,Artists Introductions for 5 artists with different art skills,
+POST_003,Register for our In person watercolor workshop Now!,
+POST_004,Art as a therapy for all ages,
+POST_005,Introduction to materials needed and fees.Mention digital and actual materials,
+POST_006,Join Us For Our various Art Workshop in Jan 2027!,
+POST_007,Art classes for all Age groups preparation work ,
+POST_008,WaterColorCheat Sheet,
+POST_009,Business opportunities open up with art,
+POST_010,Additional Digital art class,
+POST_011,From 0 to Market ready Artwork in a month,
+POST_012,Here's What People Have to Say About Our WaterColorWorkshop!,
